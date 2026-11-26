@@ -10,8 +10,8 @@ ETYPE="sources"
 # up to and including patch-${CKV} but no further.  Verify with:
 #   tar tf genpatches-${KV_MAJOR}.${KV_MINOR}-${K_GENPATCHES_VER}.base.tar.xz \
 #     | grep -Eo '10[0-9][0-9]_linux-[^.]+\.[0-9]+\.[0-9]+\.patch' | sort | tail -1
-K_WANT_GENPATCHES="base extras experimental"
-K_GENPATCHES_VER="47"
+K_WANT_GENPATCHES="base extras"
+K_GENPATCHES_VER="72"
 K_NOSETEXTRAVERSION=1
 K_SECURITY_UNSUPPORTED="1"
 
@@ -21,7 +21,7 @@ K_SECURITY_UNSUPPORTED="1"
 #   linux-${KV_MAJOR}.${KV_MINOR}.tar.xz          (kernel.org mainline base, ~150 MB)
 # + genpatches-${KV_MAJOR}.${KV_MINOR}-${K_GENPATCHES_VER}.base.tar.xz
 #                                                 (Gentoo stable + baseline, ~2 MB)
-# + genpatches ...extras / ...experimental        (Gentoo patchset, small)
+# + genpatches ...extras                         (Gentoo patchset, small)
 # + linux-msft-wsl-${MSV}.diff                    (v${CKV}..linux-msft-wsl-${MSV},
 #                                                  ~1 MB, served by GitHub compare)
 #
@@ -39,7 +39,7 @@ detect_arch
 # Reproduce with:
 #   git ls-remote https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git \
 #     "refs/tags/v${CKV}^{}" | awk '{print $1}'
-UPSTREAM_SHA="221fc2f4d0eda59d02af2e751a9282fa013a8e97"
+UPSTREAM_SHA="fd7cfd39c88596fec816639ad83cbf3e9d316372"
 
 WSL_DIFF="linux-msft-wsl-${MSV}.diff"
 
@@ -47,13 +47,13 @@ DESCRIPTION="Linux kernel for WSL2 (gentoo-sources at v${CKV} + Microsoft WSL de
 HOMEPAGE="https://github.com/microsoft/WSL2-Linux-Kernel"
 
 # ${KERNEL_URI} provides linux-${KV_MAJOR}.${KV_MINOR}.tar.xz.
-# ${GENPATCHES_URI} provides base + extras + experimental.
+# ${GENPATCHES_URI} provides base + extras.
 SRC_URI="${KERNEL_URI} ${GENPATCHES_URI}
 	https://github.com/microsoft/WSL2-Linux-Kernel/compare/${UPSTREAM_SHA}...linux-msft-wsl-${MSV}.diff -> ${WSL_DIFF}"
 
 # detect_version derives KV_FULL from CKV, and we set CKV=${PV%.*}=${KV_MAJOR}.${KV_MINOR}.${KV_PATCH}
 # so that ${KERNEL_URI}/${GENPATCHES_URI} resolve to real mirror files. That
-# drops the Microsoft trailing revision (the ".1" in 6.18.40.1), which we want
+# drops the Microsoft trailing revision (the ".1" in 6.18.64.1), which we want
 # to keep so /usr/src/linux-${KV_FULL} makes the Microsoft revision visible.
 KV_FULL="${PV}-${PN/-*}"
 [[ -n ${PR//r0} ]] && KV_FULL="${KV_FULL}-${PR}"
@@ -74,7 +74,6 @@ RESTRICT="mirror"
 #   2. UNIPATCH_LIST_GENPATCHES  -> base (v${KV_MAJOR}.${KV_MINOR} -> v${CKV},
 #                                        then Gentoo baseline patches)
 #                                -> extras
-#                                -> experimental (with USE=experimental)
 #   3. UNIPATCH_LIST             -> WSL delta  (v${CKV} -> linux-msft-wsl-${MSV})
 #
 # The WSL delta only touches WSL-specific files (drivers/hv/dxgkrnl/*, hv,
@@ -91,7 +90,7 @@ pkg_postinst() {
 	elog "wsl-sources-${PV} = gentoo-sources at v${CKV} + Microsoft's WSL delta"
 	elog "  WSL upstream: https://github.com/microsoft/WSL2-Linux-Kernel/tree/linux-msft-wsl-${MSV}"
 	elog "  Reproduce:    linux-${KV_MAJOR}.${KV_MINOR}.tar.xz"
-	elog "              + genpatches-${KV_MAJOR}.${KV_MINOR}-${K_GENPATCHES_VER}.{base,extras,experimental}.tar.xz"
+	elog "              + genpatches-${KV_MAJOR}.${KV_MINOR}-${K_GENPATCHES_VER}.{base,extras}.tar.xz"
 	elog "              + ${WSL_DIFF}"
 	elog ""
 }
